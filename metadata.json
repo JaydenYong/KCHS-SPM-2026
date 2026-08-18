@@ -1,0 +1,6 @@
+{
+  "name": "SPM 2026 Timetable | Kuen Cheng High School",
+  "description": "Interactive trilingual SPM 2026 exam timetable for Kuen Cheng High School students with stream filtering, list & calendar views, search, and calendar export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
