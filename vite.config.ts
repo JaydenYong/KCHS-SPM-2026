@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/KCHS-SPM-2026/'
+    base: '/KCHS-SPM-2026/'，
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
