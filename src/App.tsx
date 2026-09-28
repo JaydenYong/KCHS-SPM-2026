@@ -13,8 +13,8 @@ import { Header } from './components/Header';
 import { CountdownBanner } from './components/CountdownBanner';
 import { FilterControls } from './components/FilterControls';
 import { ListView } from './components/ListView';
-import { KanbanView } from './components/KanbanView';
 import { CalendarView } from './components/CalendarView';
+import { WeeklyView } from './components/WeeklyView';
 import { PaperModal } from './components/PaperModal';
 import { Footer } from './components/Footer';
 import { downloadICS } from './utils/calendarExport';
@@ -35,17 +35,24 @@ export default function App() {
   const [electives, setElectives] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [view, setView] = useState<ViewMode>('list');
+  const [selectedWeekMonday, setSelectedWeekMonday] = useState<string>('2026-10-26');
   const [selectedSession, setSelectedSession] = useState<ExamSession | null>(null);
 
-  // Sync theme to document element
+  // Synchronized smooth day/night mode transition without individual element flickering
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.add('theme-transitioning');
     if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
     localStorage.setItem('spm-theme', isDark ? 'dark' : 'light');
+
+    const timer = setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+    }, 260);
+    return () => clearTimeout(timer);
   }, [isDark]);
 
   // Sync language to storage
@@ -59,6 +66,10 @@ export default function App() {
     setElectives((prev) =>
       prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
     );
+  };
+
+  const clearElectives = () => {
+    setElectives([]);
   };
 
   // Filter sessions
@@ -117,7 +128,14 @@ export default function App() {
   };
 
   const handlePrint = () => {
-    window.print();
+    if (view !== 'list') {
+      setView('list');
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    } else {
+      window.print();
+    }
   };
 
   const handleResetFilters = () => {
@@ -126,14 +144,31 @@ export default function App() {
     setSearchQuery('');
   };
 
+  const handleOpenWeekView = (mondayDate: string) => {
+    setSelectedWeekMonday(mondayDate);
+    setView('week');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#fdf6e3] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      {/* Printable Header (Visible only during printing) */}
-      <div id="print-header" className="p-4 border-b border-slate-300">
-        <h1 className="text-xl font-bold text-black">Kuen Cheng High School • SPM 2026 Examination Timetable</h1>
-        <p className="text-sm text-slate-700">
-          Stream: {t(`stream_${stream}` as keyof typeof UI_DICTIONARY)} | Total Papers: {filteredSessions.length} | Generated on {new Date().toLocaleDateString()}
-        </p>
+    <div className="min-h-screen flex flex-col bg-[#fdf6e3] dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* Aesthetic Printable Header (Visible only during printing) */}
+      <div id="print-header" className="border-b-2 border-slate-900 pb-3 mb-5">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-slate-950">
+              SPM 2026 Examination Timetable
+            </h1>
+            <p className="text-xs font-bold text-slate-700 mt-0.5">
+              Kuen Cheng High School (吉隆坡坤成中学)
+            </p>
+          </div>
+          <div className="text-right text-[11px] text-slate-600 font-mono space-y-0.5">
+            <div className="font-bold text-slate-900">{t(`stream_${stream}` as keyof typeof UI_DICTIONARY)}</div>
+            <div>{filteredSessions.length} {t('filter_papers_count')} • {uniqueDaysCount} {t('days_count')}</div>
+            <div className="text-[10px] text-slate-500">Unofficial Schedule • © EJ</div>
+          </div>
+        </div>
       </div>
 
       {/* Main Header */}
@@ -151,13 +186,14 @@ export default function App() {
         {/* Countdown Banner */}
         <CountdownBanner lang={lang} firstSession={filteredSessions[0]} />
 
-        {/* Filter Controls & Search */}
+        {/* Reworked Filter Controls & Aesthetic Search */}
         <FilterControls
           lang={lang}
           stream={stream}
           setStream={setStream}
           electives={electives}
           toggleElective={toggleElective}
+          clearElectives={clearElectives}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           view={view}
@@ -166,7 +202,7 @@ export default function App() {
           totalDaysCount={uniqueDaysCount}
         />
 
-        {/* Dynamic Views: List / Kanban / Calendar */}
+        {/* Dynamic Views: List / Calendar / Weekly */}
         {filteredSessions.length > 0 ? (
           view === 'list' ? (
             <ListView
@@ -174,23 +210,29 @@ export default function App() {
               lang={lang}
               onSelectSession={setSelectedSession}
             />
-          ) : view === 'kanban' ? (
-            <KanbanView
-              groupedByDate={groupedByDate}
-              lang={lang}
-              onSelectSession={setSelectedSession}
-            />
-          ) : (
+          ) : view === 'calendar' ? (
             <CalendarView
               groupedByDate={groupedByDate}
+              filteredSessions={filteredSessions}
+              allSessions={filteredSessions}
+              lang={lang}
+              onSelectSession={setSelectedSession}
+              onOpenWeekView={handleOpenWeekView}
+            />
+          ) : (
+            <WeeklyView
+              currentMonday={selectedWeekMonday}
+              onNavigateWeek={setSelectedWeekMonday}
+              onBackToCalendar={() => setView('calendar')}
+              sessions={filteredSessions}
               lang={lang}
               onSelectSession={setSelectedSession}
             />
           )
         ) : (
           /* Empty State */
-          <div className="my-8 p-6 sm:p-10 text-center bg-[#fdf6e3] dark:bg-slate-900 rounded-lg border border-dashed border-slate-300 dark:border-slate-800 max-w-md mx-auto space-y-3 shadow-xs">
-            <div className="w-12 h-12 mx-auto rounded-lg bg-[#eee8d5] dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
+          <div className="my-8 p-6 sm:p-10 text-center bg-[#fdf6e3] dark:bg-slate-900 rounded-xl border border-dashed border-stone-300/80 dark:border-slate-800 max-w-md mx-auto space-y-3 shadow-xs">
+            <div className="w-12 h-12 mx-auto rounded-xl bg-[#eee8d5] dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
               <CalendarX className="w-6 h-6" />
             </div>
             <div>
@@ -208,7 +250,7 @@ export default function App() {
             <button
               id="reset-filters-btn"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t('clear_filters')}</span>

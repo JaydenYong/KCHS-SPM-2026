@@ -1,4 +1,4 @@
-import { ExamSession, SubjectInfo, Language } from '../types';
+import { ExamSession, SubjectInfo, Language, PaperType } from '../types';
 
 export const RAW_TIMETABLE_DATA: ExamSession[] = [
   {
@@ -637,19 +637,84 @@ export const UI_DICTIONARY = {
     zh: "选修科目"
   },
   view_list: {
-    ms: "Paparan Senarai",
-    en: "List View",
-    zh: "列表视图"
-  },
-  view_kanban: {
-    ms: "Paparan Papan",
-    en: "Kanban View",
-    zh: "看板视图"
+    ms: "Senarai",
+    en: "List",
+    zh: "列表"
   },
   view_calendar: {
-    ms: "Paparan Kalendar",
-    en: "Calendar View",
-    zh: "月历视图"
+    ms: "Kalendar",
+    en: "Calendar",
+    zh: "月历"
+  },
+  view_week: {
+    ms: "Mingguan",
+    en: "Weekly",
+    zh: "周历"
+  },
+  back_to_calendar: {
+    ms: "← Kembali ke Kalendar",
+    en: "← Back to Calendar",
+    zh: "← 返回月历"
+  },
+  open_week_view: {
+    ms: "Paparan Minggu Ini",
+    en: "View Week",
+    zh: "周视图"
+  },
+  prev_week: {
+    ms: "Minggu Sebelumnya",
+    en: "Previous Week",
+    zh: "上一周"
+  },
+  next_week: {
+    ms: "Minggu Seterusnya",
+    en: "Next Week",
+    zh: "下一周"
+  },
+  week: {
+    ms: "Minggu",
+    en: "Week",
+    zh: "第"
+  },
+  week_suffix: {
+    ms: "",
+    en: "",
+    zh: "周"
+  },
+  all_weeks: {
+    ms: "Semua Minggu",
+    en: "All Weeks",
+    zh: "全部周次"
+  },
+  to_date: {
+    ms: "hingga",
+    en: "to",
+    zh: "至"
+  },
+  stream_label: {
+    ms: "Aliran",
+    en: "Stream",
+    zh: "科系"
+  },
+  electives_label: {
+    ms: "Elektif",
+    en: "Electives",
+    zh: "选修"
+  },
+  selected: {
+    ms: "dipilih",
+    en: "selected",
+    zh: "已选"
+  },
+  exam_date: {
+    ms: "Tarikh Peperiksaan",
+    en: "Exam Date",
+    zh: "考试日期"
+  },
+  exam_time: {
+    ms: "Masa Peperiksaan",
+    en: "Exam Time",
+    zh: "考试时间"
   },
   paper: {
     ms: "Kertas",
@@ -664,17 +729,37 @@ export const UI_DICTIONARY = {
   morning: {
     ms: "Pagi",
     en: "Morning",
-    zh: "早课"
+    zh: "上午"
   },
   afternoon: {
     ms: "Petang",
     en: "Afternoon",
-    zh: "午课"
+    zh: "下午"
+  },
+  type_oral: {
+    ms: "Lisan",
+    en: "Oral",
+    zh: "口试"
+  },
+  type_practical: {
+    ms: "Amali",
+    en: "Practical",
+    zh: "实验"
+  },
+  type_listening: {
+    ms: "Mendengar",
+    en: "Listening",
+    zh: "听力"
+  },
+  type_written: {
+    ms: "Bertulis",
+    en: "Written",
+    zh: "笔试"
   },
   search_placeholder: {
-    ms: "Cari mengikut kod subjek atau nama kertas...",
-    en: "Search by subject code, title or paper name...",
-    zh: "搜索科目代码、名称或试卷..."
+    ms: "Cari mengikut kod atau nama subjek...",
+    en: "Search by subject code or paper name...",
+    zh: "搜索科目代码或名称..."
   },
   countdown_title: {
     ms: "Kiraan Detik Peperiksaan SPM 2026",
@@ -707,14 +792,14 @@ export const UI_DICTIONARY = {
     zh: "秒"
   },
   export_calendar: {
-    ms: "Eksport ke Kalendar (.ics)",
-    en: "Export to Calendar (.ics)",
+    ms: "Eksport Kalendar (.ics)",
+    en: "Export Calendar (.ics)",
     zh: "导出日历 (.ics)"
   },
   print_schedule: {
-    ms: "Cetak / Simpan PDF",
-    en: "Print / Save PDF",
-    zh: "打印 / 存为PDF"
+    ms: "Cetak / PDF",
+    en: "Print / PDF",
+    zh: "打印 / 存PDF"
   },
   filter_papers_count: {
     ms: "kertas peperiksaan",
@@ -727,9 +812,9 @@ export const UI_DICTIONARY = {
     zh: "天考试日"
   },
   details_modal_title: {
-    ms: "Maklumat Terperinci Peperiksaan",
-    en: "Detailed Exam Information",
-    zh: "考试详细信息"
+    ms: "Maklumat Peperiksaan",
+    en: "Exam Details",
+    zh: "考试详情"
   },
   instructions: {
     ms: "Arahan & Peringatan Calon",
@@ -778,7 +863,7 @@ export const UI_DICTIONARY = {
   }
 };
 
-export function calculateDuration(startTime: string, endTime: string): string {
+export function calculateDuration(startTime: string, endTime: string, lang: Language = 'en'): string {
   const [startH, startM] = startTime.split(':').map(Number);
   const [endH, endM] = endTime.split(':').map(Number);
 
@@ -788,6 +873,19 @@ export function calculateDuration(startTime: string, endTime: string): string {
   const hours = Math.floor(diffMinutes / 60);
   const mins = diffMinutes % 60;
 
+  if (lang === 'zh') {
+    if (hours > 0 && mins > 0) return `${hours}小时${mins}分`;
+    if (hours > 0) return `${hours}小时`;
+    return `${mins}分钟`;
+  }
+
+  if (lang === 'ms') {
+    if (hours > 0 && mins > 0) return `${hours} jam ${mins} min`;
+    if (hours > 0) return `${hours} jam`;
+    return `${mins} minit`;
+  }
+
+  // English
   if (hours > 0 && mins > 0) {
     return `${hours}h ${mins}m`;
   } else if (hours > 0) {
@@ -795,4 +893,39 @@ export function calculateDuration(startTime: string, endTime: string): string {
   } else {
     return `${mins} mins`;
   }
+}
+
+export function formatDateRange(
+  dateStart: string,
+  dateEnd: string | undefined,
+  lang: Language
+): string {
+  const dStart = new Date(dateStart + 'T00:00:00');
+  const locale = lang === 'zh' ? 'zh-CN' : lang === 'ms' ? 'ms-MY' : 'en-US';
+
+  if (!dateEnd || dateEnd === dateStart) {
+    const weekday = dStart.toLocaleDateString(locale, { weekday: 'long' });
+    const formatted = dStart.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    return `${formatted} (${weekday})`;
+  }
+
+  const dEnd = new Date(dateEnd + 'T00:00:00');
+  const wStart = dStart.toLocaleDateString(locale, { weekday: 'short' });
+  const wEnd = dEnd.toLocaleDateString(locale, { weekday: 'short' });
+  const fStart = dStart.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const fEnd = dEnd.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const connector = lang === 'zh' ? '至' : lang === 'ms' ? 'hingga' : 'to';
+
+  return `${fStart} ${connector} ${fEnd} (${wStart} – ${wEnd})`;
+}
+
+export function getLocalizedPaperType(type: PaperType, lang: Language): string {
+  const map: Record<PaperType, Record<Language, string>> = {
+    Oral: { ms: 'Ujian Bertutur (Lisan)', en: 'Oral Speaking', zh: '口试' },
+    Practical: { ms: 'Ujian Amali Sains', en: 'Science Practical', zh: '实验操作' },
+    Listening: { ms: 'Ujian Mendengar', en: 'Listening Test', zh: '听力测试' },
+    Written: { ms: 'Ujian Bertulis', en: 'Written Exam', zh: '笔试' },
+  };
+  return map[type]?.[lang] || type;
 }

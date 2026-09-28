@@ -29,4 +29,30 @@ export interface SubjectInfo {
   category?: 'core' | 'science' | 'commerce' | 'language' | 'arts';
 }
 
-export type ViewMode = 'list' | 'kanban' | 'calendar';
+export type ViewMode = 'list' | 'calendar' | 'week';
+
+export interface WeekRange {
+  weekNumber: number;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD
+  title: {
+    en: string;
+    ms: string;
+    zh: string;
+  };
+}
+
+export interface StudySubtask {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+export interface StudyTask {
+  id: string;
+  title: string;
+  completed: boolean;
+  subtasks: StudySubtask[];
+  createdAt: number;
+}
+
